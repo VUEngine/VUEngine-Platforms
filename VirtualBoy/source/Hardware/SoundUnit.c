@@ -323,7 +323,7 @@ static void SoundUnit::reset()
 
 	for(int16 i = 0; i <= __MODULATION_DATA_ENTRIES; i++)
 	{
-		modulationData[i] = 0;
+		modulationData[i << 2] = 0;
 	}
 
 	for(int16 i = 0; i < __TOTAL_NORMAL_CHANNELS; i++)
@@ -532,7 +532,7 @@ static void SoundUnit::configureSoundSource
 	{
 		uint8* modulationData = __MODULATION_DATA;
 
-		for(int16 i = 0; i <= __MODULATION_DATA_ENTRIES; i++)
+		for(int16 i = 0; i < __MODULATION_DATA_ENTRIES; i++)
 		{
 			modulationData[i << 2] = soundSourceConfigurationRequest->SxMOD[i];
 		}
@@ -760,7 +760,7 @@ static Waveform* SoundUnit::findWaveform(const WaveformData* waveFormData, uint8
 		{
 			if(!_waveforms[i].inUse)
 			{
-				SoundUnit::setWaveform(stolenWaveform, waveFormData);
+				SoundUnit::setWaveform(&_waveforms[i], waveFormData);
 			}
 
 			return &_waveforms[i];
