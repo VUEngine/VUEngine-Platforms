@@ -100,12 +100,7 @@ void VSUSoundTrack::sendSoundRequest
 	SoundTrackKeyframe soundTrackKeyframe = this->soundTrackSpec->trackKeyframes[this->cursor];
 
 	if(0 < leftVolume)
-	{
-		if(leftVolume > maximumVolume)
-		{
-			leftVolume = maximumVolume;
-		}
-		
+	{		
 		leftVolume -= (volumeReduction + leftVolumeReduction);
 
 		if(leftVolume <= 0)
@@ -113,21 +108,26 @@ void VSUSoundTrack::sendSoundRequest
 			// Don't allow 0 values to prevent pop sounds
 			leftVolume = 1;
 		}
+
+		if(leftVolume > maximumVolume)
+		{
+			leftVolume = maximumVolume;
+		}
 	}
 
 	if(0 < rightVolume)
 	{
-		if(rightVolume > maximumVolume)
-		{
-			rightVolume = maximumVolume;
-		}
-
 		rightVolume -= (volumeReduction + rightVolumeReduction);
 
 		if(rightVolume <= 0)
 		{
 			// Don't allow 0 values to prevent pop sounds
 			rightVolume = 1;
+		}
+
+		if(rightVolume > maximumVolume)
+		{
+			rightVolume = maximumVolume;
 		}
 	}
 
