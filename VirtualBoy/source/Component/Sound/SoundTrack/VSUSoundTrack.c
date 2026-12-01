@@ -89,7 +89,7 @@ void VSUSoundTrack::updateCursors()
 void VSUSoundTrack::sendSoundRequest
 (
 	fix7_9_ext targetTimerResolutionFactor, uint8 maximumVolume, uint8 leftVolumeReduction, 
-	uint8 rightVolumeReduction, uint8 volumeReduction, uint16 frequencyDelta
+	uint8 rightVolumeReduction, uint8 volumeReduction, uint16 frequencyDelta, int8 priority
 )
 {
 	uint8 volume = ((VSUSoundTrackSpec*)this->soundTrackSpec)->SxLRV[this->cursorSxLRV];
@@ -168,7 +168,7 @@ void VSUSoundTrack::sendSoundRequest
 			// SxMOD pointer
 			((VSUSoundTrackSpec*)this->soundTrackSpec)->SxMOD[this->cursorSxMOD],
 			// Priority
-			this->soundTrackSpec->priority,
+			-1 == priority ? this->soundTrackSpec->priority : priority,
 			// Skip
 			this->soundTrackSpec->skip
 		};
