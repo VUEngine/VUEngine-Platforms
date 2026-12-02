@@ -74,6 +74,13 @@ static bool _haveUsedSoundSources = false;
 /// Flag to skip pending sound source dispatching if not necessary
 static bool _haveQueuedRequests = false;
 
+/// Sound source that was stopped by a waveform write but not restarted
+/// because it is about to be reconfigured (it must be keyed on again)
+static int16 _soundSourceIndexPendingRestart = -1;
+
+/// Last modulation table written to the VSU
+static const int8* _modulationData = NULL;
+
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 // CLASS' PUBLIC STATIC METHODS
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
@@ -115,7 +122,6 @@ static void SoundUnit::stopSoundSourcesUsedBy(uint32 requesterId)
 		{
 			_soundSourceConfigurations[i].requesterId = 0;
 			_soundSourceConfigurations[i].requesterSpec = 0;
-			_soundSourceConfigurations[i].timeout = 0;
 			_soundSourceConfigurations[i].timeout = 0;
 			_soundSourceConfigurations[i].waveform = NULL;
 			_soundSourceConfigurations[i].SxINT = 0;
@@ -302,6 +308,8 @@ static void SoundUnit::reset()
 	_allowQueueingSoundRequests = true;
 	_haveUsedSoundSources = false;
 	_haveQueuedRequests = false;
+	_soundSourceIndexPendingRestart = -1;
+	_modulationData = NULL;
 
 	VirtualList::deleteData(_queuedSoundSourceConfigurationRequests);
 
@@ -321,7 +329,7 @@ static void SoundUnit::reset()
 
 	uint8* modulationData = __MODULATION_DATA;
 
-	for(int16 i = 0; i <= __MODULATION_DATA_ENTRIES; i++)
+	for(int16 i = 0; i < __MODULATION_DATA_ENTRIES; i++)
 	{
 		modulationData[i << 2] = 0;
 	}
@@ -395,6 +403,15 @@ static void SoundUnit::stopAllSounds()
 		_soundSourceConfigurations[i].priority = -1;
 	}
 
+	// Forget the cached waveforms: after stopping everything, other systems (ie: the PCM player)
+	// are free to write the VSU's waveform RAM, so its contents can no longer be trusted
+	for(int16 i = 0; i < __TOTAL_WAVEFORMS; i++)
+	{
+		_waveforms[i].inUse = false;
+		_waveforms[i].data = NULL;
+		_waveforms[i].crc = 0;
+	}
+
 	__SSTOP = 0x01;
 }
 
@@ -465,7 +482,12 @@ static void SoundUnit::configureSoundSource
 		||
 		_soundSourceConfigurations[i].SxINT != soundSourceConfigurationRequest->SxINT
 		||
-		newRequesterId;
+		newRequesterId
+		||
+		// A waveform write stopped this sound source; it must be keyed on again
+		i == _soundSourceIndexPendingRestart;
+
+	_soundSourceIndexPendingRestart = -1;
 
 	bool setSxEV0 =
 		0 != (__SET_SxEV0_FLAG & soundSourceConfigurationRequest->SxEV1)
@@ -498,14 +520,9 @@ static void SoundUnit::configureSoundSource
 	_soundSourceConfigurations[i].SxFQH = soundSourceConfigurationRequest->SxFQH;
 	_soundSourceConfigurations[i].SxEV0 = soundSourceConfigurationRequest->SxEV0;
 	_soundSourceConfigurations[i].SxEV1 = soundSourceConfigurationRequest->SxEV1;
-	_soundSourceConfigurations[i].SxRAM = soundSourceEntry.waveform->index;
+	_soundSourceConfigurations[i].SxRAM = NULL != soundSourceEntry.waveform ? soundSourceEntry.waveform->index : 0;
 	_soundSourceConfigurations[i].SxSWP = soundSourceConfigurationRequest->SxSWP;
 	_soundSourceConfigurations[i].priority = soundSourceConfigurationRequest->priority;
-
-	if(setSxINT)
-	{
-		soundSource->SxINT = soundSourceConfigurationRequest->SxINT;
-	}
 
 	if(setSxEV0)
 	{
@@ -526,16 +543,23 @@ static void SoundUnit::configureSoundSource
 		soundSource->SxSWP = soundSourceConfigurationRequest->SxSWP;
 	}
 
-	soundSource->SxRAM = soundSourceEntry.waveform->index;
+	soundSource->SxRAM = _soundSourceConfigurations[i].SxRAM;
 
-	if(NULL != soundSourceConfigurationRequest->SxMOD)
+	if(NULL != soundSourceConfigurationRequest->SxMOD && _modulationData != soundSourceConfigurationRequest->SxMOD)
 	{
+		_modulationData = soundSourceConfigurationRequest->SxMOD;
+
 		uint8* modulationData = __MODULATION_DATA;
 
-		for(int16 i = 0; i < __MODULATION_DATA_ENTRIES; i++)
+		for(int16 j = 0; j < __MODULATION_DATA_ENTRIES; j++)
 		{
-			modulationData[i << 2] = soundSourceConfigurationRequest->SxMOD[i];
+			modulationData[j << 2] = _modulationData[j];
 		}
+	}
+
+	if(setSxINT)
+	{
+		soundSource->SxINT = soundSourceConfigurationRequest->SxINT;
 	}
 }
 
@@ -550,7 +574,7 @@ static SoundSourceEntry SoundUnit::configureSoundSourceEntry
 
 	if(NULL != waveFormData)
 	{
-		soundSourceEntry.waveform = SoundUnit::findWaveform(waveFormData, priority, stolenWaveform);
+		soundSourceEntry.waveform = SoundUnit::findWaveform(soundSourceIndex, waveFormData, priority, stolenWaveform);
 
 		if(NULL != soundSourceEntry.waveform)
 		{
@@ -675,8 +699,8 @@ static void SoundUnit::releaseSoundSources()
 			_soundSourceConfigurations[i].requesterSpec = 0;
 			_soundSourceConfigurations[i].timeout = 0;
 			_soundSourceConfigurations[i].waveform = NULL;
-			_soundSourceConfigurations[i].SxINT |= __SOUND_WRAPPER_STOP_SOUND;
-			_soundSourceConfigurations[i].soundSource->SxINT |= __SOUND_WRAPPER_STOP_SOUND;
+			_soundSourceConfigurations[i].SxINT = 0;
+			_soundSourceConfigurations[i].soundSource->SxINT = 0;
 			_soundSourceConfigurations[i].priority = -1;
 			continue;
 		}
@@ -747,7 +771,10 @@ static void SoundUnit::registerQueuedSoundSourceConfigurationRequest(const Sound
 
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 
-static Waveform* SoundUnit::findWaveform(const WaveformData* waveFormData, uint8 priority, Waveform* stolenWaveform)
+static Waveform* SoundUnit::findWaveform
+(
+	int16 soundSourceIndex, const WaveformData* waveFormData, uint8 priority, Waveform* stolenWaveform
+)
 {
 	if(NULL == waveFormData)
 	{
@@ -758,20 +785,26 @@ static Waveform* SoundUnit::findWaveform(const WaveformData* waveFormData, uint8
 	{
 		if(NULL != _waveforms[i].data && waveFormData->crc == _waveforms[i].crc)
 		{
-			if(!_waveforms[i].inUse)
-			{
-				SoundUnit::setWaveform(&_waveforms[i], waveFormData);
-			}
+			_waveforms[i].inUse = true;
+			return &_waveforms[i];
+		}
+	}
 
+	// Prefer empty slots to keep cached waveforms around as long as possible
+	for(int16 i = 0; i < __TOTAL_WAVEFORMS; i++)
+	{
+		if(NULL == _waveforms[i].data)
+		{
+			SoundUnit::setWaveform(&_waveforms[i], waveFormData, soundSourceIndex);
 			return &_waveforms[i];
 		}
 	}
 
 	for(int16 i = 0; i < __TOTAL_WAVEFORMS; i++)
 	{
-		if(NULL == _waveforms[i].data || !_waveforms[i].inUse)
+		if(!_waveforms[i].inUse)
 		{
-			SoundUnit::setWaveform(&_waveforms[i], waveFormData);
+			SoundUnit::setWaveform(&_waveforms[i], waveFormData, soundSourceIndex);
 			return &_waveforms[i];
 		}
 	}
@@ -794,7 +827,7 @@ static Waveform* SoundUnit::findWaveform(const WaveformData* waveFormData, uint8
 
 	if(NULL != stolenWaveform)
 	{
-		SoundUnit::setWaveform(stolenWaveform, waveFormData);
+		SoundUnit::setWaveform(stolenWaveform, waveFormData, soundSourceIndex);
 		return stolenWaveform;
 	}
 
@@ -803,7 +836,7 @@ static Waveform* SoundUnit::findWaveform(const WaveformData* waveFormData, uint8
 
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 
-static void SoundUnit::setWaveform(Waveform* waveform, const WaveformData* waveFormData)
+static void SoundUnit::setWaveform(Waveform* waveform, const WaveformData* waveFormData, int16 soundSourceIndex)
 {
 	if(NULL != waveform && NULL != waveFormData)
 	{
@@ -825,13 +858,18 @@ static void SoundUnit::setWaveform(Waveform* waveform, const WaveformData* waveF
 
 		for(int16 i = 0; i < __TOTAL_SOUND_SOURCES; i++)
 		{
-			if(0 < _soundSourceConfigurations[i].timeout)
+			if(i == soundSourceIndex)
 			{
-				SoundSource* soundSource = _soundSourceConfigurations[i].soundSource;
+				continue;
+			}
 
-				soundSource->SxINT = _soundSourceConfigurations[i].SxINT | 0x80;
+			if(0 < _soundSourceConfigurations[i].timeout && 0 != (0x80 & _soundSourceConfigurations[i].SxINT))
+			{
+				_soundSourceConfigurations[i].soundSource->SxINT = _soundSourceConfigurations[i].SxINT;
 			}
 		}
+
+		_soundSourceIndexPendingRestart = soundSourceIndex;
 
 		// Turn back interrupts on
 		Hardware::resumeInterrupts();
