@@ -190,7 +190,7 @@ secure void BgmapTextureManager::load(const TextureSpec** textureSpecs)
 
 				for(node = sortedTextureSpecs->head; NULL != node; node = node->next)
 				{
-					TextureSpec* sortedTextureSpec = (TextureSpec*)node->data;
+					const TextureSpec* sortedTextureSpec = (const TextureSpec*)node->data;
 
 					if(textureSpecs[i] == sortedTextureSpec)
 					{
@@ -202,13 +202,14 @@ secure void BgmapTextureManager::load(const TextureSpec** textureSpecs)
 						continue;
 					}
 
-					VirtualList::insertBefore(sortedTextureSpecs, node, textureSpecs[i]);
+					// The list only reads the specs back as const
+					VirtualList::insertBefore(sortedTextureSpecs, node, (void*)textureSpecs[i]);
 					break;
 				}
 
 				if(NULL == node)
 				{
-					VirtualList::pushBack(sortedTextureSpecs, textureSpecs[i]);
+					VirtualList::pushBack(sortedTextureSpecs, (void*)textureSpecs[i]);
 				}
 			}
 		}
@@ -217,7 +218,7 @@ secure void BgmapTextureManager::load(const TextureSpec** textureSpecs)
 		// The recyclable ones are not recycled immediately
 		for(VirtualNode node = sortedTextureSpecs->head; NULL != node; node = node->next)
 		{
-			TextureSpec* textureSpec = (TextureSpec*)node->data;
+			const TextureSpec* textureSpec = (const TextureSpec*)node->data;
 
 			BgmapTexture bgmapTexture = 
 				BgmapTextureManager::getBgmapTexture(this, (const BgmapTextureSpec*)textureSpec, 0, false, __WORLD_1x1);
