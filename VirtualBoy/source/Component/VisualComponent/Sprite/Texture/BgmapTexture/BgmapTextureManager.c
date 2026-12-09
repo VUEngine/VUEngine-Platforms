@@ -109,14 +109,14 @@ static void BgmapTextureManager::print(int32 x __attribute__((unused)), int32 y 
 
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 
-secure ClassPointer BgmapTextureManager::getTextureClass()
+ClassPointer BgmapTextureManager::getTextureClass()
 {
 	return typeofclass(BgmapTexture);
 }
 
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 
-secure void BgmapTextureManager::clear()
+void BgmapTextureManager::clear()
 {
 	uint16* bgmapStartAddress = (uint16*)__BGMAP_SPACE_BASE_ADDRESS;
 	uint16* paramTableEnd = (uint16*)ParamTableManager::getParamTableEnd(ParamTableManager::getInstance());
@@ -132,7 +132,7 @@ secure void BgmapTextureManager::clear()
 
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 
-secure void BgmapTextureManager::reset()
+void BgmapTextureManager::reset()
 {
 	NM_ASSERT(__BGMAP_SPACE_BASE_ADDRESS < ParamTableManager::getParamTableEnd(ParamTableManager::getInstance()), "BgmapTextureManager::reset: bgmap address space is negative");
 
@@ -162,7 +162,7 @@ secure void BgmapTextureManager::reset()
 
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 
-secure void BgmapTextureManager::load(const TextureSpec** textureSpecs)
+void BgmapTextureManager::load(const TextureSpec** textureSpecs)
 {
 	// Textures
 	if(NULL != textureSpecs)
@@ -240,14 +240,14 @@ secure void BgmapTextureManager::load(const TextureSpec** textureSpecs)
 
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 
-secure Texture BgmapTextureManager::get(const TextureSpec* textureSpec)
+Texture BgmapTextureManager::get(const TextureSpec* textureSpec)
 {
 	return Texture::safeCast(BgmapTextureManager::getBgmapTexture(this, (const BgmapTextureSpec*)textureSpec, 0, false, 0));
 }
 
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 
-secure void BgmapTextureManager::release(Texture texture)
+void BgmapTextureManager::release(Texture texture)
 {
 	BgmapTexture bgmapTexture = BgmapTexture::safeCast(texture);
 	
@@ -298,7 +298,7 @@ void BgmapTextureManager::clearBgmapSegment(int32 segment)
 
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 
-secure void BgmapTextureManager::configure(uint32 paramTableBase)
+void BgmapTextureManager::configure(uint32 paramTableBase)
 {
 	this->availableBgmapSegmentsForTextures = (uint32)((paramTableBase - __BGMAP_SPACE_BASE_ADDRESS) / __BGMAP_SEGMENT_SIZE);
 
@@ -317,7 +317,7 @@ int8 BgmapTextureManager::getAvailableBgmapSegmentsForTextures()
 
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 
-secure BgmapTexture BgmapTextureManager::getBgmapTexture
+BgmapTexture BgmapTextureManager::getBgmapTexture
 (
 	const BgmapTextureSpec* bgmapTextureSpec, int16 minimumSegment, bool mustLiveAtEvenSegment, uint32 scValue
 )

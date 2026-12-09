@@ -831,7 +831,7 @@ static bool FrameBuffers::drawSolidCircle(PixelVector center, int16 radius, int3
 
 	for(int16 x = -radius; x <= radius; x++)
 	{
-		int16 y = Math::squareRoot(radiusSquare - x * x);
+		int16 y = __F_ROUND(Math::squareRoot(radiusSquare - x * x));
 
 		FrameBuffers::drawLine
 		(

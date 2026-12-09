@@ -35,31 +35,31 @@ friend class VirtualNode;
 
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 
-secure ClassPointer ObjectTextureManager::getTextureClass()
+ClassPointer ObjectTextureManager::getTextureClass()
 {
 	return typeofclass(ObjectTexture);
 }
 
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 
-secure void ObjectTextureManager::clear()
+void ObjectTextureManager::clear()
 {}
 
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 
-secure void ObjectTextureManager::reset()
+void ObjectTextureManager::reset()
 {
 	VirtualList::deleteData(this->textures);
 }
 
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 
-secure void ObjectTextureManager::load(const TextureSpec** textureSpecs __attribute__((unused)))
+void ObjectTextureManager::load(const TextureSpec** textureSpecs __attribute__((unused)))
 {}
 
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 
-secure Texture ObjectTextureManager::get(const TextureSpec* textureSpec)
+Texture ObjectTextureManager::get(const TextureSpec* textureSpec)
 {
 	NM_ASSERT(NULL != textureSpec, "ObjectTextureManager::getTexture: NULL textureSpec");
 
@@ -81,7 +81,7 @@ secure Texture ObjectTextureManager::get(const TextureSpec* textureSpec)
 
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 
-secure void ObjectTextureManager::release(Texture texture)
+void ObjectTextureManager::release(Texture texture)
 {
 	NM_ASSERT(!isDeleted(texture), "ObjectTextureManager::releaseTexture: trying to release an invalid objectTexture");
 

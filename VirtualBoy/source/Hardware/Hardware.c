@@ -28,6 +28,13 @@
 #include <Utilities.h>
 #include <DisplayUnit.h>
 #include <SoundUnit.h>
+#include <BgmapSprite.h>
+#include <GameState.h>
+#include <MBgmapSprite.h>
+#include <SpriteManager.h>
+#include <Stage.h>
+#include <Texture.h>
+#include <VUEngine.h>
 
 #include <Hardware.h>
 
@@ -78,6 +85,55 @@ ROMInfo romInfo __attribute__((section(".rominfo"))) =
 	__GAME_CODE,
 	__ROM_VERSION
 };
+
+// Authorization lists of the singletons the platform declares (see Singleton::secure): the classes (and their
+// subclasses) that may get each instance. Core owns the lists of the singletons it declares, even if the
+// platform implements them (DisplayUnit, Timer...)
+#ifndef __RELEASE
+
+const ClassPointer SRAMAuthorizedClasses[] =
+{
+	typeofclass(Hardware),
+	typeofclass(VUEngine),
+	NULL
+};
+
+// Not registered (these singletons aren't secured)
+const ClassPointer BgmapTextureManagerAuthorizedClasses[] =
+{
+	typeofclass(GameState),
+	typeofclass(Printer),
+	typeofclass(SpriteManager),
+	typeofclass(Stage),
+	typeofclass(Texture),
+	typeofclass(VUEngine),
+	NULL
+};
+
+const ClassPointer ObjectTextureManagerAuthorizedClasses[] =
+{
+	typeofclass(Texture),
+	NULL
+};
+
+const ClassPointer ParamTableManagerAuthorizedClasses[] =
+{
+	typeofclass(BgmapSprite),
+	typeofclass(GameState),
+	typeofclass(MBgmapSprite),
+	typeofclass(Printer),
+	typeofclass(SpriteManager),
+	NULL
+};
+
+const ClassPointer RumbleAuthorizedClasses[] =
+{
+	typeofclass(Hardware),
+	typeofclass(VUEngine),
+	NULL
+};
+
+#endif
 
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 // CLASS' ATTRIBUTES
@@ -144,6 +200,15 @@ static void Hardware::reset()
 	Hardware::resumeInterrupts();
 
 	CACHE_RESET;
+}
+
+//——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
+
+static void Hardware::secure()
+{
+#ifndef __RELEASE
+	SRAM::secure(&SRAMAuthorizedClasses);
+#endif
 }
 
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————

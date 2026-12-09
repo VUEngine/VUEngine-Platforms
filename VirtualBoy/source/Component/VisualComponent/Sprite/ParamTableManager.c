@@ -67,7 +67,7 @@ static void ParamTableManager::print(int32 x, int32 y)
 
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 
-secure void ParamTableManager::reset()
+void ParamTableManager::reset()
 {
 	if(!isDeleted(this->bgmapSprites))
 	{
@@ -91,7 +91,7 @@ secure void ParamTableManager::reset()
 
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 
-secure uint32 ParamTableManager::configure(int32 availableBgmapSegmentsForParamTable)
+uint32 ParamTableManager::configure(int32 availableBgmapSegmentsForParamTable)
 {
 	if(0 == availableBgmapSegmentsForParamTable)
 	{
@@ -121,7 +121,7 @@ secure uint32 ParamTableManager::configure(int32 availableBgmapSegmentsForParamT
 
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 
-secure uint32 ParamTableManager::allocate(BgmapSprite bgmapSprite)
+uint32 ParamTableManager::allocate(BgmapSprite bgmapSprite)
 {
 	ASSERT(bgmapSprite, "ParamTableManager::allocate: null sprite");
 
@@ -194,7 +194,7 @@ secure uint32 ParamTableManager::allocate(BgmapSprite bgmapSprite)
 
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 
-secure void ParamTableManager::free(BgmapSprite bgmapSprite)
+void ParamTableManager::free(BgmapSprite bgmapSprite)
 {
 	if(VirtualList::removeData(this->bgmapSprites, bgmapSprite))
 	{
@@ -231,7 +231,7 @@ secure void ParamTableManager::free(BgmapSprite bgmapSprite)
 
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 
-secure void ParamTableManager::defragment(bool deferred)
+void ParamTableManager::defragment(bool deferred)
 {
 	if(0 != this->paramTableFreeData.param)
 	{
