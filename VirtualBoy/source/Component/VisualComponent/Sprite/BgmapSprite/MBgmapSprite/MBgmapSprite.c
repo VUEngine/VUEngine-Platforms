@@ -254,12 +254,17 @@ void MBgmapSprite::setMultiframe(uint16 frame)
 		return;
 	}
 
-	int16 mx = BgmapTexture::getXOffset(this->texture);
-	int16 my = BgmapTexture::getYOffset(this->texture);
-	int32 totalColumns = 64 - mx;
-	int32 frameColumn = Texture::getCols(this->texture) * frame;
-	this->bgmapTextureSource.mx = (mx + (frameColumn % totalColumns)) << 3;
-	this->bgmapTextureSource.my = (my + (frameColumn % totalColumns)) << 3;
+	int16 xOffset = BgmapTexture::getXOffset(this->texture);
+	int16 yOffset = BgmapTexture::getYOffset(this->texture);
+
+	// Same layout as BgmapTexture::writeAllFrames
+	uint16 framesPerRow = Texture::getFramesPerRow(Texture::getSpec(this->texture));
+
+	int16 col = (frame % framesPerRow) * Texture::getCols(this->texture);
+	int16 row = (frame / framesPerRow) * Texture::getRows(this->texture);
+
+	this->bgmapTextureSource.mx = (xOffset + col) << 3;
+	this->bgmapTextureSource.my = (yOffset + row) << 3;
 }
 
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————

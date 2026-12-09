@@ -467,14 +467,17 @@ BgmapTexture BgmapTextureManager::findTexture(const BgmapTextureSpec* bgmapTextu
 			uint16 cols = this->offset[id][kCols];
 			uint16 rows = this->offset[id][kRows];
 
+			uint32 effectiveCols = Texture::getTotalCols(textureSpec);
+			uint32 effectiveRows = Texture::getTotalRows(textureSpec);
+
 			if
 			(
-				textureSpec->cols > (cols >> 2) && textureSpec->cols <= cols 
+				effectiveCols > (cols >> 2) && effectiveCols <= cols 
 				&& 
-				(textureSpec->rows > (rows >> 2)) && textureSpec->rows <= rows
+				(effectiveRows > (rows >> 2)) && effectiveRows <= rows
 			)
 			{
-				if(textureSpec->cols == cols && textureSpec->rows == rows)
+				if(effectiveCols == cols && effectiveRows == rows)
 				{
 					selectedBgmapTexture = allocatedBgmapTexture;
 					break;

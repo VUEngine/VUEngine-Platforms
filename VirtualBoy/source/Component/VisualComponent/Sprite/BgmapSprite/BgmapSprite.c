@@ -299,20 +299,18 @@ void BgmapSprite::setMultiframe(uint16 frame)
 		return;
 	}
 
-	int16 mx = BgmapTexture::getXOffset(this->texture) << 3;
-	int16 my = BgmapTexture::getYOffset(this->texture) << 3;
-	
-	int16 cols = Texture::getCols(this->texture);
+	// All in tiles until the final conversion to pixels
+	int16 xOffset = BgmapTexture::getXOffset(this->texture);
+	int16 yOffset = BgmapTexture::getYOffset(this->texture);
 
-	int16 allocableFrames = (64 - mx) / cols;
-	int16 usableCollsPerRow = allocableFrames * cols;
-	int16 usedCollsPerRow = frame * cols;
+	// Same layout as BgmapTexture::writeAllFrames: every row of frames starts at the texture's xOffset
+	uint16 framesPerRow = Texture::getFramesPerRow(Texture::getSpec(this->texture));
 
-	int16 col = usedCollsPerRow % usableCollsPerRow;
-	int16 row = Texture::getRows(this->texture) * (frame / allocableFrames);
+	int16 col = (frame % framesPerRow) * Texture::getCols(this->texture);
+	int16 row = (frame / framesPerRow) * Texture::getRows(this->texture);
 
-	this->bgmapTextureSource.mx = mx + (col << 3);
-	this->bgmapTextureSource.my = my + (row << 3);
+	this->bgmapTextureSource.mx = (xOffset + col) << 3;
+	this->bgmapTextureSource.my = (yOffset + row) << 3;
 	this->rendered = false;
 
 	BgmapSprite::invalidateParamTable(this);

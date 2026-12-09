@@ -214,10 +214,21 @@ void BgmapTexture::writeAllFrames(int16 maximumTextureRowsToWrite, int16 xOffset
 	int16 currentYOffset = yOffset;
 	int16 tileSetOffsetDelta = isTileSetOptimized ? 0 : this->textureSpec->cols * this->textureSpec->rows;
 
+	// Must match the layout that the BgmapTextureManager allocated (see Texture::getTotalCols / getTotalRows)
+	// and that BgmapSprite::setMultiframe reads back
+	uint16 framesPerRow = Texture::getFramesPerRow(this->textureSpec);
+	uint16 frameInRow = 0;
+
 	this->mapDisplacement = 0;
 
 	for(int16 frame = 0; frame < this->textureSpec->numberOfFrames; frame++)
 	{
+		if(64 < currentYOffset + this->textureSpec->rows)
+		{
+			NM_ASSERT(false, "BgmapTexture::writeAllFrames: no more space");
+			return;
+		}
+
 		this->remainingRowsToBeWritten = this->textureSpec->rows;
 
 		BgmapTexture::writeFrame
@@ -227,18 +238,15 @@ void BgmapTexture::writeAllFrames(int16 maximumTextureRowsToWrite, int16 xOffset
 
 		tileSetOffset += tileSetOffsetDelta;
 
-		currentXOffset += this->textureSpec->cols;
-
-		if(64 <= currentXOffset + this->textureSpec->cols)
+		if(framesPerRow <= ++frameInRow)
 		{
+			frameInRow = 0;
 			currentXOffset = xOffset;
 			currentYOffset += this->textureSpec->rows;
-
-			if(64 <= currentYOffset)
-			{
-				NM_ASSERT(false, "BgmapTexture::writeAllFrames: no more space");
-				return;
-			}
+		}
+		else
+		{
+			currentXOffset += this->textureSpec->cols;
 		}
 	}
 }
