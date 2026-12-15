@@ -21,6 +21,13 @@
 
 extern uint32 _sramBssEnd;
 
+/// Defined by the linker script: start of the SRAM region
+extern uint8 _sramVma;
+
+/// Defined by the linker script as LENGTH(sram): its address is the size in bytes of the SRAM
+/// address window. Weak so that linker scripts generated before it existed still link.
+extern uint8 _sramSize __attribute__((weak));
+
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 // CLASS' MACROS
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
@@ -39,6 +46,18 @@ static uint16* _spaceAddress = (uint16*)&_sramBssEnd;
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 // CLASS' PUBLIC STATIC METHODS
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
+
+//——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
+
+static void SRAM::initialize(uint8 initialValue)
+{
+	uint16* destination = (uint16*)&_sramVma;
+
+	for(uint32 i = 0; i < __TOTAL_SAVE_RAM; i++)
+	{
+		destination[i] = initialValue;
+	}
+}
 
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 
@@ -105,7 +124,7 @@ static void SRAM::reset()
 
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 
-static void SRAM::initialize()
+static void SRAM::prepare()
 {
 	for(int16 i = __SRAM_DUMMY_READ_CYCLES; 0 <= i--;)
 	{
@@ -128,7 +147,7 @@ void SRAM::constructor()
 	// Always explicitly call the base's constructor 
 	Base::constructor();
 
-	SRAM::initialize();
+	SRAM::prepare();
 }
 
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————

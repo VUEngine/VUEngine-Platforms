@@ -35,6 +35,10 @@ struct SaveData;
 /// by not having all the pins routed.
 singleton class SRAM : Object
 {
+	/// Clear all SRAM.
+	/// @param initialValue		Initial value to initialize the whole section with.
+	static void initialize(uint8 initialValue);
+
 	/// Save data to SRAM.
 	/// @param source			WRAM address from were data will be copied
 	/// @param memberOffset		WRAM address offset
