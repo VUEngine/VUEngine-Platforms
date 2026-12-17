@@ -418,7 +418,7 @@ static uint32 Communications::getReceivedMessage()
 
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 
-const uint8* Communications::getSentData()
+static const uint8* Communications::getSentData()
 {
 	return (const uint8*)_sentData + __MESSAGE_SIZE;
 }

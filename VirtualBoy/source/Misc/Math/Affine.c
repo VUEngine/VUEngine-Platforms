@@ -317,7 +317,7 @@ static int16 Affine::rotate
 	int32 lastRow = __FIXED_TO_I(__FIXED_MULT((halfHeight << 1), finalScaleY)) + 1;
 */
 //	for(;counter && i <= lastRow; i++, counter--)
-	for(;i <= lastRow; i++, )
+	for(;i <= lastRow; i++)
 	{
 		affine[i].pb_y = __FIXED_TO_FIX13_3(__FIXED_MULT(__I_TO_FIXED(i), highPrecisionPb)) + fixedAffineMatrix.dx;
 		affine[i].parallax = fixedAffineMatrix.parallax;

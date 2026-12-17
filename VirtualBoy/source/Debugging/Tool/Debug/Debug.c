@@ -127,7 +127,7 @@ void Debug::show()
 		SpriteManager::safeCast(ToolState::getComponentManager(this->toolState, kSpriteComponent));
 
 	SpriteManager::showAllSprites(spriteManager, NULL, true);
-	SpriteManager::computeTotalPixelsDrawn(spriteManager, );
+	SpriteManager::computeTotalPixelsDrawn(spriteManager);
 
 	Debug::showPage(this, 0);
 }

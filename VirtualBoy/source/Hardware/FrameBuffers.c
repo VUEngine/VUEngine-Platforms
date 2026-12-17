@@ -1199,7 +1199,7 @@ bool FrameBuffers::onEvent(ListenerObject eventFirer, uint16 eventCode)
 	{
 		case kEventDisplayUnitGameStart:
 		{
-			_currentDrawingFrameBufferSet = DisplayUnit::getCurrentDrawingFrameBufferSet(eventFirer);
+			_currentDrawingFrameBufferSet = DisplayUnit::getCurrentDrawingFrameBufferSet();
 
 			return true;
 		}

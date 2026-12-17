@@ -645,14 +645,14 @@ static void DisplayUnit::showException()
 
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 
-uint16 DisplayUnit::getCurrentInterrupt()
+static uint16 DisplayUnit::getCurrentInterrupt()
 {
 	return _currentInterrupt;
 }
 
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 
-uint16 DisplayUnit::getGameFrameDuration()
+static uint16 DisplayUnit::getGameFrameDuration()
 {
 	return _gameFrameDuration;
 }
