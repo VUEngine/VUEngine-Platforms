@@ -12,6 +12,7 @@
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 
 #include <BgmapSprite.h>
+#include <ColorUnit.h>
 #include <TileSet.h>
 #ifdef __DEBUG_TOOL
 #include <Debug.h>
@@ -921,6 +922,18 @@ static void DisplayUnit::allowInterrupts(bool allowInterrupts)
 static uint32 DisplayUnit::getCurrentDrawingFrameBufferSet()
 {
 	return _currentDrawingFrameBufferSet;
+}
+
+//——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
+
+static void DisplayUnit::colorTileSet(TileSet tileSet)
+{
+	if(!ColorUnit::isEnabled() || isDeleted(tileSet))
+	{
+		return;
+	}
+
+	ColorUnit::colorTiles(TileSet::getSpec(tileSet), TileSet::getOffset(tileSet), TileSet::getNumberOfChars(tileSet));
 }
 
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————

@@ -14,6 +14,7 @@
 #include <stdio.h>
 
 #include <BgmapTextureManager.h>
+#include <ColorUnit.h>
 #include <Communications.h>
 #include <FrameBuffers.h>
 #include <DebugConfig.h>
@@ -80,7 +81,7 @@ typedef const struct ROMInfo
 ROMInfo romInfo __attribute__((section(".rominfo"))) =
 {
 	__GAME_TITLE,
-	{0x00, 0x00, 0x00, 0x00, 0x00},
+	{__VBC_SUPPORT, 0x00, 0x00, 0x00, 0x00},
 	__MAKER_CODE,
 	__GAME_CODE,
 	__ROM_VERSION
@@ -171,6 +172,9 @@ static void Hardware::initialize()
 
 	// Reset the hardware managers
 	Hardware::reset();
+
+	// Switch the VB Color's color path on if the game supports it and runs on one
+	ColorUnit::initialize();
 
 	TextureManager::registerManager(TextureManager::safeCast(BgmapTextureManager::getInstance()));
 	TextureManager::registerManager(TextureManager::safeCast(ObjectTextureManager::getInstance()));
