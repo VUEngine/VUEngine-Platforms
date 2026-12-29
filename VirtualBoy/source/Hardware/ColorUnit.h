@@ -52,6 +52,20 @@ typedef struct ColorPaletteSpec
 /// @memberof ColorUnit
 typedef const ColorPaletteSpec ColorPaletteROMSpec;
 
+/// The four palettes of a palette group; BGMAP and OBJECT placements pick one of them with the same palette
+/// index (0 - 3) that selects their GPLT/JPLT register
+/// @memberof ColorUnit
+typedef struct ColorPaletteGroupSpec
+{
+	/// Palettes for the palette indexes 0 to 3
+	ColorPaletteSpec palettes[4];
+
+} ColorPaletteGroupSpec;
+
+/// A ColorPaletteGroupSpec that is stored in ROM
+/// @memberof ColorUnit
+typedef const ColorPaletteGroupSpec ColorPaletteGroupROMSpec;
+
 /// Palette group that the tiles of a tile set show
 /// @memberof ColorUnit
 typedef struct TileSetColorSpec
@@ -75,9 +89,8 @@ typedef const TileSetColorSpec TileSetColorROMSpec;
 /// @memberof ColorUnit
 typedef struct ColorUnitSpec
 {
-	/// Array of palette groups, palette group n being the n-th entry; each group's colors apply to the
-	/// four GPLT/JPLT palettes alike
-	const ColorPaletteSpec* paletteGroups;
+	/// Array of palette groups, palette group n being the n-th entry
+	const ColorPaletteGroupSpec* paletteGroups;
 
 	/// Number of entries in paletteGroups
 	uint8 numberOfPaletteGroups;
@@ -125,6 +138,14 @@ static class ColorUnit : Object
 	/// @param offset: Index of the tile set's first tile in TILE space
 	/// @param numberOfTiles: Number of tiles of the tile set
 	static void colorTiles(const TileSetSpec* tileSetSpec, uint16 offset, uint16 numberOfTiles);
+
+	/// Show the backdrop with another palette group than the configuration's; the backdrop's palette group
+	/// also colors whatever the CPU writes into the frame buffers over the backdrop.
+	/// @param paletteGroup: Palette group (0 to __COLOR_UNIT_PALETTE_GROUPS - 1)
+	static void setBackdropPaletteGroup(uint8 paletteGroup);
+
+	/// Show the backdrop with the configuration's palette group again.
+	static void resetBackdropPaletteGroup();
 
 	/// Set the brightness at which the colors of Color RAM are shown unchanged, so the brightness registers
 	/// also apply to colors.

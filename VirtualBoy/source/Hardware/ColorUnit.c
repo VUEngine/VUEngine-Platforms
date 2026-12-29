@@ -188,18 +188,19 @@ static void ColorUnit::configure(const ColorUnitSpec* colorUnitSpec)
 
 	for(uint32 group = 0; group < colorUnitSpec->numberOfPaletteGroups && group < __COLOR_UNIT_PALETTE_GROUPS; group++)
 	{
-		const ColorPaletteSpec* colorPaletteSpec = &colorUnitSpec->paletteGroups[group];
+		const ColorPaletteGroupSpec* colorPaletteGroupSpec = &colorUnitSpec->paletteGroups[group];
 
 		for(uint32 palette = 0; palette < __PALETTES_PER_GROUP; palette++)
 		{
 			for(uint32 shade = 0; shade < 4; shade++)
 			{
-				_colorRAM[(((group * __PALETTES_PER_GROUP) + palette) << 2) + shade] = colorPaletteSpec->colors[shade];
+				_colorRAM[(((group * __PALETTES_PER_GROUP) + palette) << 2) + shade] =
+					colorPaletteGroupSpec->palettes[palette].colors[shade];
 			}
 		}
 	}
 
-	_vcuRegisters[__CBKPAL] = (colorUnitSpec->backdropPaletteGroup & __PALETTE_GROUP_MASK) * __PALETTES_PER_GROUP;
+	ColorUnit::resetBackdropPaletteGroup();
 }
 
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
@@ -232,6 +233,25 @@ static void ColorUnit::colorTiles(const TileSetSpec* tileSetSpec, uint16 offset,
 	{
 		_characterColorAttributes[offset + i] = paletteGroups;
 	}
+}
+
+//——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
+
+static void ColorUnit::setBackdropPaletteGroup(uint8 paletteGroup)
+{
+	if(!_enabled)
+	{
+		return;
+	}
+
+	_vcuRegisters[__CBKPAL] = (paletteGroup & __PALETTE_GROUP_MASK) * __PALETTES_PER_GROUP;
+}
+
+//——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
+
+static void ColorUnit::resetBackdropPaletteGroup()
+{
+	ColorUnit::setBackdropPaletteGroup(NULL != _colorUnitSpec ? _colorUnitSpec->backdropPaletteGroup : 0);
 }
 
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
