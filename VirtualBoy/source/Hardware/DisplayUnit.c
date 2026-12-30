@@ -807,8 +807,11 @@ static void DisplayUnit::resumeDrawing()
 
 static void DisplayUnit::suspendDrawing()
 {
-	_isDrawingAllowed = DisplayUnit::isDrawingAllowed();
-	
+	// Do not re-derive _isDrawingAllowed from XPSTTS here. It records whether drawing is *meant*
+	// to be on, which only startDrawing and stopDrawing decide. When the VIP drops XPEN after a
+	// drawing time error, sampling the register reads back as "drawing not allowed", which turns
+	// the matching resumeDrawing into a no-op and leaves the picture frozen while the rest of the
+	// game keeps running.
 	while(_isDrawingAllowed && 0 != (_vipRegisters[__XPSTTS] & __XPBSY));
 
 	_vipRegisters[__XPCTRL] &= ~__XPEN;
@@ -874,8 +877,8 @@ static void DisplayUnit::disableRendering()
 
 static void DisplayUnit::startListeningForVBlank()
 {
-	_isDrawingAllowed = DisplayUnit::isDrawingAllowed();
-
+	// This only selects which interrupts are acknowledged. It never writes XPCTRL, so it must not
+	// decide whether drawing is allowed either: that is startDrawing's and stopDrawing's business.
 	DisplayUnit::enableInterrupts(__GAMESTART | __XPEND);
 }
 
@@ -883,8 +886,6 @@ static void DisplayUnit::startListeningForVBlank()
 
 static void DisplayUnit::stopListeningForVBlank()
 {
-	_isDrawingAllowed = DisplayUnit::isDrawingAllowed();
-
 	DisplayUnit::enableInterrupts(__GAMESTART);
 }
 
@@ -1058,6 +1059,14 @@ static void DisplayUnit::processInterrupt(uint16 interrupt)
 
 			case __TIMEERR:
 			{
+				// Drawing did not finish before the display period needed the frame buffer. The VIP
+				// may have dropped XPEN, and with drawing disabled no further XPEND arrives to run
+				// resumeDrawing, so this is the only chance to break out of that deadlock: force the
+				// intent back on and re-arm drawing here.
+				_isDrawingAllowed = true;
+
+				DisplayUnit::resumeDrawing();
+
 				DisplayUnit::fireEvent(DisplayUnit::getInstance(), kEventDisplayUnitTimeError);
 				break;
 			}
@@ -1163,13 +1172,6 @@ static void DisplayUnit::registerCurrentDrawingFrameBufferSet()
 	{
 		_currentDrawingFrameBufferSet = 0x8000;
 	}
-}
-
-//——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
-
-static bool DisplayUnit::isDrawingAllowed()
-{
-	return 0 != (_vipRegisters[__XPSTTS] & __XPEN);
 }
 
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
