@@ -978,10 +978,8 @@ static void DisplayUnit::processInterrupt(uint16 interrupt)
 		__XPEND,
 		__LFBEND,
 		__RFBEND,
-#ifndef __SHIPPING
 		__TIMEERR,
 		__SCANERR
-#endif
 	};
 
 	for(uint32 i = 0; i < sizeof(interruptTable) / sizeof(uint16); i++)
@@ -1058,7 +1056,6 @@ static void DisplayUnit::processInterrupt(uint16 interrupt)
 				break;
 			}
 
-#ifndef __SHIPPING
 			case __TIMEERR:
 			{
 				DisplayUnit::fireEvent(DisplayUnit::getInstance(), kEventDisplayUnitTimeError);
@@ -1068,10 +1065,11 @@ static void DisplayUnit::processInterrupt(uint16 interrupt)
 			case __SCANERR:
 			{
 				DisplayUnit::fireEvent(DisplayUnit::getInstance(), kEventDisplayUnitScanError);
+#ifndef __SHIPPING
 				Error::triggerException("DisplayUnit::servo error", NULL);
+#endif
 				break;
 			}
-#endif
 		}
 	}
 }
@@ -1087,11 +1085,7 @@ static void DisplayUnit::enableInterrupts(uint16 interruptCode)
 
 	_interruptCode = interruptCode;
 
-#ifndef __SHIPPING
 	_vipRegisters[__INTENB] = _interruptCode | _customInterrupts | __TIMEERR | __SCANERR;
-#else
-	_vipRegisters[__INTENB] = _interruptCode | _customInterrupts;
-#endif
 }
 
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
