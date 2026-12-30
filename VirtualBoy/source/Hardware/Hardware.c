@@ -376,7 +376,7 @@ static void Hardware::checkMemoryMap()
 
 static void Hardware::croInterruptHandler()
 {
-	Printer::text("EXP cron", 48 - 13, 0, NULL);
+	// Game pak interrupt for supporting carts
 }
 
 //——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
