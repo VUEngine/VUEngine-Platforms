@@ -79,6 +79,20 @@ typedef struct TileSetColorSpec
 	/// Palette group (0 to __COLOR_UNIT_PALETTE_GROUPS - 1) used when the tiles are placed in OBJECT space
 	uint8 objectPaletteGroup;
 
+	/// Optional palette group of each tile, for BGMAP and OBJECT space alike; NULL to use bgmapPaletteGroup and
+	/// objectPaletteGroup for all tiles
+	const uint8* tilePaletteGroups;
+
+	/// Optional pixel map of each tile: 0 for none, n for the n-th pixel map in pixelMaps; NULL for none
+	const uint16* tilePixelMaps;
+
+	/// Pixel maps, 64 bytes each: per pixel of the 8x8 tile (row by row), 0 to show the tile's palette group or
+	/// an absolute palette (1 - 254: palette group * 4 + palette index); 0xFF hides the pixel
+	const uint8* pixelMaps;
+
+	/// Number of pixel maps in pixelMaps
+	uint16 numberOfPixelMaps;
+
 } TileSetColorSpec;
 
 /// A TileSetColorSpec that is stored in ROM
@@ -99,7 +113,8 @@ typedef struct ColorUnitSpec
 	uint8 backdropPaletteGroup;
 
 	/// NULL terminated array of the tile sets' palette groups; the tiles of tile sets not listed use
-	/// palette group 0
+	/// palette group 0. Their pixel maps take the VCU's Pixel Color Slots in the order of this array, all of
+	/// them together up to the slots that the hardware has (1024 on VB Color 1.0)
 	const TileSetColorSpec* tileSetColors;
 
 } ColorUnitSpec;
